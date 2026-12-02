@@ -10,4 +10,10 @@ window.ADVENT_CONFIG = {
   PROJECT_QUOTA_MB: 1024,            // ліміт Supabase Free на всі файли
   MAX_VIDEO_MIN: 15,
   TIMEZONE: 'Europe/Kyiv',
+  MAX_CALENDARS: 3,                  // скільки календарів може створити один акаунт
+  // Бренд студії — логотип і посилання на сайт (реклама на кожному календарі).
+  // Щоб замінити логотип — покладіть свій файл у assets/brand/ і вкажіть шлях.
+  BRAND_NAME: 'Pixel Hata',
+  BRAND_LOGO: 'assets/brand/logo-hata.png',
+  BRAND_URL: 'https://pixel-hata.github.io/news-intelligence-hub-legacy/index.html#estimate',
 };

@@ -1,7 +1,7 @@
 // Адмінка: вхід, список календарів, редактор, форма комірки, «Готово» (посилання, QR, PDF).
 import { buildScene } from './scene.js';
 import { openCard, publicUrl, qrSvg, qrCanvas } from './card.js';
-import { sparkleBurst } from './effects.js';
+import { sparkleBurst, snow } from './effects.js';
 
 const C = window.ADVENT_CONFIG;
 const sb = window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
@@ -57,7 +57,17 @@ function confirmDlg(text, okText = 'Так', danger = false) {
 }
 
 // ---------- вхід ----------
+function brand() {
+  const logo = document.getElementById('brand-logo'); if (logo && C.BRAND_LOGO) logo.src = C.BRAND_LOGO;
+  const f = document.getElementById('adm-foot');
+  if (f) f.innerHTML = C.BRAND_URL
+    ? `Зроблено з ❤ у <a href="${esc(C.BRAND_URL)}" target="_blank" rel="noopener">${esc(C.BRAND_NAME || 'Pixel Hata')}</a> — сайти, застосунки й подарунки під ключ`
+    : `Зроблено з ❤ у ${esc(C.BRAND_NAME || 'Pixel Hata')}`;
+  const cv = document.querySelector('.adm-snow'); if (cv) snow(cv, { density: 0.35 });
+}
+
 async function init() {
+  brand();
   const { data } = await sb.auth.getSession();
   session = data.session;
   sb.auth.onAuthStateChange((_e, s) => { session = s; });
@@ -72,24 +82,78 @@ function showWho() {
   else w.hidden = true;
 }
 
-function renderLogin() {
+function renderLogin(mode = 'login') {
   showWho();
-  view.innerHTML = `<form class="login card" autocomplete="on">
-    <h1>Вхід</h1>
-    <label>Логін<input name="login" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
-    <label>Пароль<input name="password" type="password" autocomplete="current-password" required></label>
-    <p class="err" hidden></p>
-    <button class="btn primary big" type="submit">Увійти</button>
-  </form>`;
+  const reg = mode === 'register';
+  view.innerHTML = `<div class="auth-wrap">
+    <section class="auth-hero">
+      <h1>Адвент-календар<br><span>подарунок, який відкривають 12 днів</span></h1>
+      <ol class="how">
+        <li><b>1</b> Обери дизайн: будиночок, намети або зірка</li>
+        <li><b>2</b> Додай у 12 віконець фото, відео чи QR і теплі слова</li>
+        <li><b>3</b> Натисни «Готово» — і надішли посилання чи QR близьким</li>
+      </ol>
+      <div class="hero-prev"><img src="assets/house2/preview.webp" alt=""><img src="assets/tents/preview.webp" alt=""><img src="assets/star/preview.webp" alt=""></div>
+    </section>
+    <form class="login card" autocomplete="on" novalidate>
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" aria-selected="${!reg}" data-m="login">Увійти</button>
+        <button type="button" role="tab" aria-selected="${reg}" data-m="register">Створити акаунт</button>
+      </div>
+      <label>Нік<input name="login" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="30" placeholder="напр. vika_2026"></label>
+      <p class="hint nick-hint">${reg ? 'Латиницею: літери, цифри, крапка, _ або -. Від 3 до 30 символів.' : ''}</p>
+      <label>Пароль<input name="password" type="password" autocomplete="${reg ? 'new-password' : 'current-password'}" required minlength="${reg ? 6 : 1}"></label>
+      ${reg ? '<label>Повторіть пароль<input name="password2" type="password" autocomplete="new-password" required></label><p class="hint">Пароль — від 6 символів. Запамʼятайте його: пошти немає, відновити не вийде.</p>' : ''}
+      <p class="err" hidden></p>
+      <button class="btn primary big" type="submit">${reg ? '🎄 Створити акаунт' : 'Увійти'}</button>
+      <p class="hint center">${reg ? `На одному акаунті — до ${C.MAX_CALENDARS || 3} календарів.` : 'Немає акаунта? Натисніть «Створити акаунт».'}</p>
+    </form>
+  </div>`;
   const f = $('form', view);
+  const err = (m) => { const p = $('.err', f); p.hidden = !m; p.textContent = m || ''; };
+  f.querySelectorAll('[data-m]').forEach((b) => b.addEventListener('click', () => renderLogin(b.dataset.m)));
+  const nickOk = (v) => /^[a-z0-9._-]{3,30}$/.test(v);
+  if (reg) {
+    let t;
+    f.login.addEventListener('input', () => {
+      clearTimeout(t);
+      const v = f.login.value.trim().toLowerCase(); const h = $('.nick-hint', f);
+      if (!v) { h.textContent = 'Латиницею: літери, цифри, крапка, _ або -. Від 3 до 30 символів.'; h.className = 'hint nick-hint'; return; }
+      if (!nickOk(v)) { h.textContent = 'Лише латиниця, цифри, . _ -, від 3 до 30 символів'; h.className = 'hint nick-hint bad'; return; }
+      t = setTimeout(async () => {
+        const { data, error } = await sb.rpc('advent_login_exists', { p_login: v });
+        if (error) return;
+        h.textContent = data ? '✗ Такий акаунт уже є — увійдіть або оберіть інший нік' : '✓ Нік вільний';
+        h.className = 'hint nick-hint ' + (data ? 'bad' : 'ok');
+      }, 350);
+    });
+  }
   f.addEventListener('submit', async (e) => {
-    e.preventDefault();
+    e.preventDefault(); err('');
     const login = f.login.value.trim().toLowerCase(), pass = f.password.value;
-    const btn = $('button', f); btn.disabled = true; btn.textContent = 'Вхід…';
+    const btn = $('button[type=submit]', f); const label = btn.textContent;
+    if (reg) {
+      if (!nickOk(login)) return err('Нік: латиниця, цифри, . _ -, від 3 до 30 символів');
+      if (pass.length < 6) return err('Пароль має бути щонайменше 6 символів');
+      if (pass !== f.password2.value) return err('Паролі не збігаються');
+      btn.disabled = true; btn.textContent = 'Створюємо…';
+      const { error } = await sb.rpc('advent_register', { p_login: login, p_password: pass });
+      if (error) {
+        btn.disabled = false; btn.textContent = label;
+        const m = error.message || '';
+        if (/LOGIN_TAKEN/.test(m)) return err('Такий акаунт уже є. Увійдіть або оберіть інший нік.');
+        if (/TOO_MANY/.test(m)) return err('Забагато реєстрацій зараз. Спробуйте за годину.');
+        if (/BAD_LOGIN|BAD_PASSWORD/.test(m)) return err('Перевірте нік і пароль.');
+        return err(errText(error));
+      }
+    }
+    btn.disabled = true; btn.textContent = reg ? 'Входимо…' : 'Вхід…';
     const { data, error } = await sb.auth.signInWithPassword({ email: login.includes('@') ? login : `${login}@${C.LOGIN_DOMAIN}`, password: pass });
-    btn.disabled = false; btn.textContent = 'Увійти';
-    if (error) { const p = $('.err', f); p.hidden = false; p.textContent = errText(error); return; }
-    session = data.session; route();
+    btn.disabled = false; btn.textContent = label;
+    if (error) return err(errText(error));
+    session = data.session;
+    if (reg) toast('🎉 Акаунт створено! Тепер створіть свій перший календар');
+    route();
   });
   f.login.focus();
 }
@@ -106,13 +170,17 @@ async function route() {
 
 // ---------- список ----------
 async function renderList() {
-  view.innerHTML = `<div class="list-head"><h1>Мої календарі</h1><button type="button" class="btn primary" id="new">+ Новий календар</button></div>
+  const MAX = C.MAX_CALENDARS || 3;
+  view.innerHTML = `<div class="list-head"><div><h1>Мої календарі</h1><p class="limit" id="limit"></p></div><button type="button" class="btn primary" id="new">+ Новий календар</button></div>
     <div id="cals" class="cals"><div class="spinner"></div></div>`;
   $('#new').addEventListener('click', createCalendar);
   const { data, error } = await sb.from('calendars').select('code,name,title,design,status,views,created_at,ready_at,cells(number,kind,opened_at)').order('created_at', { ascending: false });
   const box = $('#cals');
   if (error) { box.innerHTML = `<p class="err">${esc(errText(error))}</p>`; return; }
-  if (!data.length) { box.innerHTML = `<div class="empty card"><div style="font-size:42px">🎁</div><p>Ще немає жодного календаря.</p></div>`; return; }
+  const used = data.length;
+  $('#limit').textContent = `Створено ${used} з ${MAX} календарів` + (used >= MAX ? ' — це максимум для одного акаунта' : '');
+  if (used >= MAX) { const nb = $('#new'); nb.disabled = true; nb.title = `Можна створити до ${MAX} календарів`; }
+  if (!data.length) { box.innerHTML = `<div class="empty card"><div style="font-size:46px">🎁</div><p><b>Ще немає жодного календаря.</b></p><p>Натисніть «+ Новий календар», оберіть дизайн і заповніть 12 віконець.</p></div>`; return; }
   box.innerHTML = data.map((c) => {
     const total = totalCells(c.design);
     const filled = c.cells.filter((x) => x.number <= total).length, opened = c.cells.filter((x) => x.opened_at && x.number <= total).length;
@@ -142,7 +210,10 @@ async function renderList() {
 async function createCalendar() {
   const code = randomCode();
   const { error } = await sb.from('calendars').insert({ code, name: 'Новий календар', design: 'windows', status: 'draft', owner_id: session.user.id });
-  if (error) return toast(errText(error), 'bad');
+  if (error) {
+    if (/LIMIT_3/.test(error.message || '')) return toast(`На одному акаунті можна створити до ${C.MAX_CALENDARS || 3} календарів`, 'bad');
+    return toast(errText(error), 'bad');
+  }
   location.hash = `#/c/${code}`;
 }
 

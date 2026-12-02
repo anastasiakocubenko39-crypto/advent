@@ -63,6 +63,16 @@ function render(data) {
     const h = document.createElement('h1'); h.className = 'cal-title'; h.textContent = data.title; scene.appendChild(h);
   }
   const mb = document.createElement('button'); mb.type = 'button'; mb.className = 'music-btn'; scene.appendChild(mb);
+  // реклама студії: маленький логотип у кутку (посилання — якщо вказано BRAND_URL)
+  {
+    const C2 = window.ADVENT_CONFIG || {};
+    const tag = document.createElement(C2.BRAND_URL ? 'a' : 'span');
+    tag.className = 'brand-badge';
+    if (C2.BRAND_URL) { tag.href = C2.BRAND_URL; tag.target = '_blank'; tag.rel = 'noopener'; }
+    tag.innerHTML = `<img src="${C2.BRAND_LOGO || 'assets/brand/logo-hata.png'}" alt=""><span><b class="wm"><i>&lt;</i>pixel <b>hata</b><i>&gt;</i></b><small>Створи свій адвент</small></span>`;
+    tag.addEventListener('pointerdown', (e) => e.stopPropagation());
+    scene.appendChild(tag);
+  }
   const music = createMusic(mb);
   const dim = document.createElement('div'); dim.className = 'dim'; scene.appendChild(dim);
   const hint = document.createElement('div'); hint.className = 'skip-hint'; hint.textContent = 'Торкніться, щоб пропустити'; scene.appendChild(hint);
