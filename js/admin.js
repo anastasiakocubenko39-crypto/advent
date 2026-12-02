@@ -78,7 +78,7 @@ async function init() {
 
 function showWho() {
   const w = $('.who');
-  if (session) { w.hidden = false; $('#who').textContent = (session.user.email || '').replace('@' + C.LOGIN_DOMAIN, ''); }
+  if (session) { w.hidden = false; const nick = (session.user.email || '').replace('@' + C.LOGIN_DOMAIN, ''); $('#who').innerHTML = `<span class="ava">${esc(nick.slice(0, 1).toUpperCase())}</span><span class="nick">${esc(nick)}</span>`; }
   else w.hidden = true;
 }
 
@@ -171,38 +171,46 @@ async function route() {
 // ---------- список ----------
 async function renderList() {
   const MAX = C.MAX_CALENDARS || 3;
-  view.innerHTML = `<div class="list-head"><div><h1>Мої календарі</h1><p class="limit" id="limit"></p></div><button type="button" class="btn primary" id="new">+ Новий календар</button></div>
+  view.innerHTML = `<div class="list-head"><div><h1>Мої календарі</h1><p class="limit" id="limit"></p></div>
+      <button type="button" class="btn primary new-top" id="new">＋ Новий календар</button></div>
     <div id="cals" class="cals"><div class="spinner"></div></div>`;
   $('#new').addEventListener('click', createCalendar);
   const { data, error } = await sb.from('calendars').select('code,name,title,design,status,views,created_at,ready_at,cells(number,kind,opened_at)').order('created_at', { ascending: false });
   const box = $('#cals');
   if (error) { box.innerHTML = `<p class="err">${esc(errText(error))}</p>`; return; }
-  const used = data.length;
-  $('#limit').textContent = `Створено ${used} з ${MAX} календарів` + (used >= MAX ? ' — це максимум для одного акаунта' : '');
-  if (used >= MAX) { const nb = $('#new'); nb.disabled = true; nb.title = `Можна створити до ${MAX} календарів`; }
-  if (!data.length) { box.innerHTML = `<div class="empty card"><div style="font-size:46px">🎁</div><p><b>Ще немає жодного календаря.</b></p><p>Натисніть «+ Новий календар», оберіть дизайн і заповніть 12 віконець.</p></div>`; return; }
-  box.innerHTML = data.map((c) => {
+  const used = data.length, full = used >= MAX;
+  $('#limit').innerHTML = `<span class="dots">${Array.from({ length: MAX }, (_, i) => `<i class="${i < used ? 'on' : ''}"></i>`).join('')}</span>` +
+    `Створено ${Math.min(used, MAX)} з ${MAX}` + (full ? ' · це максимум для одного акаунта' : '');
+  if (full) { const nb = $('#new'); nb.disabled = true; nb.title = `Можна створити до ${MAX} календарів`; }
+  const addCard = full ? '' : `<button type="button" class="cal-add" id="new2"><span class="plus">＋</span><b>Новий календар</b><small>${used ? `можна ще ${MAX - used}` : 'обери дизайн і заповни 12 віконець'}</small></button>`;
+  const cards = data.map((c) => {
     const total = totalCells(c.design);
     const filled = c.cells.filter((x) => x.number <= total).length, opened = c.cells.filter((x) => x.opened_at && x.number <= total).length;
-    return `<article class="cal card" data-code="${c.code}">
-      <div class="cal-prev ${c.design}"><img src="${PREVIEW[c.design] || PREVIEW.windows}" alt=""></div>
-      <div class="cal-info">
+    const ready = c.status === 'ready';
+    return `<article class="cal" data-code="${c.code}">
+      <a class="cal-cover ${c.design}" href="#/c/${c.code}" aria-label="Редагувати ${esc(c.name || '')}">
+        <img src="${PREVIEW[c.design] || PREVIEW.windows}" alt="" loading="lazy">
+        <span class="badge ${ready ? 'ready' : 'draft'}">${ready ? '✓ Готово' : '✎ Чернетка'}</span>
+        <span class="badge design">${DESIGN_NAME[c.design] || ''}</span>
+      </a>
+      <div class="cal-body">
         <h2>${esc(c.name || 'Без назви')}</h2>
-        <div class="meta"><span class="pill">${DESIGN_NAME[c.design]}</span>
-          <span class="pill ${filled === total ? 'ok' : ''}">${filled}/${total}</span>
-          <span class="pill ${c.status === 'ready' ? 'ready' : 'draft'}">${c.status === 'ready' ? 'Готово' : 'Чернетка'}</span></div>
-        ${c.status === 'ready' ? `<div class="stats">👁 ${c.views} · відкрито ${opened} з ${filled}</div>` : ''}
-        <div class="row wrap">
-          <a class="btn" href="#/c/${c.code}">Редагувати</a>
-          ${c.status === 'ready' ? `<a class="btn" href="#/c/${c.code}/share">Посилання / QR</a>` : ''}
-          <button type="button" class="btn ghost danger-t" data-del="${c.code}">Видалити</button>
+        <div class="prog"><i style="width:${Math.round(filled / total * 100)}%"></i></div>
+        <div class="cal-stats"><span>🎁 Заповнено <b>${filled}</b> з ${total}</span>${ready ? `<span>👁 ${c.views}</span><span>🔓 відкрито ${opened}</span>` : ''}</div>
+        <div class="cal-actions">
+          <a class="btn primary" href="#/c/${c.code}">${ready ? 'Змінити' : 'Заповнити'}</a>
+          ${ready ? `<a class="btn" href="#/c/${c.code}/share">🔗 Поділитися</a>` : ''}
+          <button type="button" class="btn icon danger-t" data-del="${c.code}" aria-label="Видалити" title="Видалити">🗑</button>
         </div>
       </div></article>`;
   }).join('');
+  box.innerHTML = (data.length ? cards + addCard : addCard.replace('cal-add', 'cal-add first')) ||
+    `<div class="empty card"><p>Досягнуто ліміту календарів.</p></div>`;
+  $('#new2')?.addEventListener('click', createCalendar);
   box.querySelectorAll('[data-del]').forEach((b) => b.addEventListener('click', async () => {
     const card = b.closest('.cal'); const name = $('h2', card).textContent;
     if (!(await confirmDlg(`Видалити календар «${name}» разом з усіма фото й відео? Посилання перестане працювати.`, 'Видалити', true))) return;
-    try { await deleteCalendar(b.dataset.del); card.remove(); toast('Календар видалено'); }
+    try { await deleteCalendar(b.dataset.del); toast('Календар видалено'); renderList(); }
     catch (e) { toast(errText(e), 'bad'); }
   }));
 }
