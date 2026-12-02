@@ -56,7 +56,7 @@ input[type=date]{width:auto;min-width:170px}
 .meta{display:flex;gap:6px;flex-wrap:wrap}
 .stats{font-size:13px;color:var(--mute)}
 .cal .btn{min-height:38px;padding:8px 12px;font-size:13px}
-.empty{text-align:center;color:var(--mute);grid-column:1/-1}
+div.empty{text-align:center;color:var(--mute);grid-column:1/-1}
 
 /* редактор */
 .ed-head{display:flex;align-items:center;justify-content:space-between;margin:4px 0 14px}
@@ -134,7 +134,7 @@ html.no-scroll,html.no-scroll body{overflow:hidden}
 .grid-box .scene.house2{aspect-ratio:4/5}
 .seg.seg2{grid-template-columns:1fr 1fr;margin:4px 0 2px}
 .seg2 button[aria-checked=true]{background:#fff;color:var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.1)}
-.grid-box .scene.house2 .art{top:0;left:0;width:auto}
+.grid-box .scene.house2 .art,.grid-box .scene.starz .art{top:0;left:0;width:auto}
 
 /* ===== Святкове оформлення адмінки ===== */
 :root{--night:#0f1d3d;--night2:#1b2f5e;--gold:#e8b93f;--gold2:#ffd76a;--berry:#c62f2f;--pine:#2f6b3a;--cream:#fffaf0}
@@ -168,7 +168,7 @@ header.top,main,.adm-foot{position:relative;z-index:1}
 .limit{margin:4px 0 0;color:#ffe9a8;font-size:14px;font-weight:600}
 .cal{background:var(--cream)}
 .cal-info h2{font-family:Caveat,cursive;font-size:26px}
-.empty{background:var(--cream)}
+div.empty{background:var(--cream)}
 .adm-foot{text-align:center;color:#5d6b85;font-size:13px;padding:10px 16px max(24px,env(safe-area-inset-bottom))}
 .adm-foot a{color:var(--berry);font-weight:700}
 
@@ -249,7 +249,7 @@ main{padding:4px 14px 110px}
 .cal-add b{font:700 26px/1 Caveat,cursive}
 .cal-add small{color:#c9d3ea;font-size:12.5px}
 .cal-add.first{min-height:260px}
-.empty{color:#5d6b85}
+div.empty{color:#5d6b85}
 
 /* редактор */
 .ed-head{margin:2px 0 10px}
