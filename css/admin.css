@@ -135,6 +135,7 @@ html.no-scroll,html.no-scroll body{overflow:hidden}
 .seg.seg2{grid-template-columns:1fr 1fr;margin:4px 0 2px}
 .seg2 button[aria-checked=true]{background:#fff;color:var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.1)}
 .grid-box .scene.house2 .art,.grid-box .scene.starz .art{top:0;left:0;width:auto}
+.grid-box .scene.starz{aspect-ratio:1199/1312}
 
 /* ===== Святкове оформлення адмінки ===== */
 :root{--night:#0f1d3d;--night2:#1b2f5e;--gold:#e8b93f;--gold2:#ffd76a;--berry:#c62f2f;--pine:#2f6b3a;--cream:#fffaf0}

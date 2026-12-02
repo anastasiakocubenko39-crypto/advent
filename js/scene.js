@@ -194,13 +194,14 @@ function buildTents({ scene, art, numbers, mode, onPick }) {
   return { scene, art, items, layout: L };
 }
 
-// Зірка: на телефоні — зірка на всю ширину, на ПК — уся картинка
+// Зірка: завжди показуємо всю картинку
 export function layoutStar(scene) {
   const art = scene.querySelector('.art'); if (!art) return;
   const vw = scene.clientWidth, vh = scene.clientHeight; if (!vw || !vh) return;
-  const L = STAR, F = L.focus;
-  const s = vw / vh >= 1 ? Math.min(vw / L.w, vh / L.h) : Math.min(vw / F.w, vh / F.h);
-  const cx = vw / vh >= 1 ? L.w / 2 : F.x + F.w / 2, cy = vw / vh >= 1 ? L.h / 2 : F.y + F.h / 2;
+  const L = STAR;
+  // завжди вся картинка (зірка + стіл, чашки, ліхтарики), без обрізання
+  const s = Math.min(vw / L.w, vh / L.h);
+  const cx = L.w / 2, cy = L.h / 2;
   art.style.width = `${L.w * s}px`; art.style.height = `${L.h * s}px`;
   art.style.transform = `translate(${vw / 2 - cx * s}px, ${vh / 2 - cy * s}px)`;
 }
