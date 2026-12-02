@@ -48,7 +48,7 @@ function render(data) {
   const design = data.design === 'tree' ? 'tree' : 'windows';
   const cells = new Map((data.cells || []).map((c) => [c.number, c]));
   document.title = data.title || 'Адвент-календар';
-  document.querySelector('meta[name=theme-color]').content = design === 'tree' ? '#0e3b26' : '#0b2350';
+  document.querySelector('meta[name=theme-color]').content = design === 'tree' ? '#3b3466' : '#0b2350';
 
   let busy = false;
   let current = null; // активна анімація (для пропуску)
@@ -70,7 +70,7 @@ function render(data) {
   // підказка, куди натискати
   if (cells.size) {
     const tip = document.createElement('div'); tip.className = 'start-hint';
-    tip.textContent = design === 'tree' ? '👆 Натисни на кульку з цифрою' : (cells.has(13) ? '👆 Натисни на віконце з цифрою або на двері' : '👆 Натисни на віконце з цифрою');
+    tip.textContent = design === 'tree' ? '👆 Натисни на віконце або двері з цифрою' : (cells.has(13) ? '👆 Натисни на віконце з цифрою або на двері' : '👆 Натисни на віконце з цифрою');
     const showTip = () => {
       scene.appendChild(tip);
       const hide = () => tip.classList.add('gone');
@@ -135,7 +135,7 @@ function render(data) {
   function markOpened(n, animate = true) {
     const el = items.get(n); if (!el) return;
     el.classList.add('opened');
-    if (design === 'windows') el.classList.add('open');
+    if (design === 'windows' || el.classList.contains('tw') || el.classList.contains('td')) el.classList.add('open');
     else if (el.classList.contains('k-ball')) el.classList.add('taken');
   }
 
@@ -176,8 +176,8 @@ function render(data) {
       return showCard(n, c);
     }
     // повторне відкриття — та сама анімація: кулька спершу повертається на ялинку
-    if (already && design === 'tree') el.classList.remove('taken');
-    current = design === 'windows' ? animWindow(n, el) : animBall(n, el);
+    // «Віконця» і «Намети» відчиняються однаково: стулки + зірочки
+    current = animWindow(n, el);
   }
 
   // ---------- Дизайн А: віконце ----------

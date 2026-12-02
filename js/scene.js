@@ -4,9 +4,9 @@ import { LAYOUT } from './layout.js';
 
 const BASE = {
   windows: { bg: 'assets/house2/bg.webp', art: 'assets/house2/bg.webp' },
-  tree: { bg: 'assets/img/bg-green.webp', art: 'assets/img/tree-empty.webp' },
+  tree: { bg: 'assets/tents/bg.webp', art: 'assets/tents/bg.webp' },
 };
-export const CARD_BG = { windows: 'assets/house2/bg.webp', tree: 'assets/img/bg-green.webp' };
+export const CARD_BG = { windows: 'assets/house2/bg.webp', tree: 'assets/tents/bg.webp' };
 
 // «Віконця»: картинка 1606×979 (будинок праворуч). Вікна 1–12 і двері (13) — у пікселях картинки.
 export const HOUSE2 = {
@@ -19,6 +19,9 @@ export const HOUSE2 = {
     11: [1025, 715, 1072, 780], 12: [1338, 712, 1385, 780], 13: [1160, 705, 1245, 850],
   },
 };
+
+// «Намети» (дизайн tree): 6 наметів, у кожного віконце (непарні номери) і двері (парні). Пікселі картинки 1024×1536.
+export const TENTS = { w: 1024, h: 1536, items: {"1":{"win":[165,395,262,485],"plq":[165,488,262,548]},"2":{"door":[300,405,422,565]},"3":{"win":[665,405,757,490],"plq":[665,495,757,550]},"4":{"door":[808,415,935,582]},"5":{"win":[108,723,213,810],"plq":[108,812,213,875]},"6":{"door":[258,730,395,895]},"7":{"win":[690,735,785,820],"plq":[688,820,785,882]},"8":{"door":[835,745,975,905]},"9":{"win":[150,1120,250,1210],"plq":[148,1215,255,1285]},"10":{"door":[300,1130,445,1320]},"11":{"win":[660,1130,757,1215],"plq":[650,1220,760,1290]},"12":{"door":[808,1135,960,1325]}} };
 
 /** Розміщення картинки будинку у вікні: на телефоні — будинок на всю ширину, знизу; на ПК — уся картинка. */
 export function layoutHouse(scene, viewX) {
@@ -62,6 +65,7 @@ export function buildScene({ design, numbers, mode = 'guest', onPick }) {
   scene.appendChild(art);
 
   if (design === 'windows') return buildHouse2({ scene, art, numbers, mode, onPick });
+  if (design === 'tree') return buildTents({ scene, art, numbers, mode, onPick });
 
   const L = LAYOUT.tree;
   // вогники
@@ -149,6 +153,40 @@ function buildHouse2({ scene, art, numbers, mode, onPick }) {
   new ResizeObserver(relayout).observe(scene);
   requestAnimationFrame(relayout);
   return { scene, art, items, layout: H, sleigh, relayout };
+}
+
+function buildTents({ scene, art, numbers, mode, onPick }) {
+  scene.classList.add('tents');
+  const L = TENTS; const items = new Map(); const set = new Set(numbers);
+  for (let n = 1; n <= 12; n++) {
+    if (!set.has(n)) continue;
+    const it = L.items[n];
+    const el = document.createElement('button');
+    el.type = 'button'; el.dataset.n = n;
+    el.style.setProperty('--bd', rnd(2.6, 3.8).toFixed(2) + 's');
+    el.style.setProperty('--bp', (-rnd(0, 3)).toFixed(2) + 's');
+    if (it.win) {
+      // віконце + табличка під ним: віконниці на склі, номер на табличці
+      const [x0, y0, x1, y1] = [Math.min(it.win[0], it.plq[0]), it.win[1], Math.max(it.win[2], it.plq[2]), it.plq[3]];
+      const glassH = (it.win[3] - it.win[1]) / (y1 - y0) * 100;
+      Object.assign(el.style, { left: pct(x0, L.w), top: pct(y0, L.h), width: pct(x1 - x0, L.w), height: pct(y1 - y0, L.h) });
+      el.className = 'win tw';
+      el.setAttribute('aria-label', `Віконце ${n}`);
+      el.innerHTML = `<span class="glass" style="height:${glassH.toFixed(1)}%"><span class="glow"></span><span class="leaf l"></span><span class="leaf r"></span></span>` +
+        `<span class="num" style="top:${glassH.toFixed(1)}%">${n}</span>`;
+    } else {
+      const [x0, y0, x1, y1] = it.door;
+      Object.assign(el.style, { left: pct(x0, L.w), top: pct(y0, L.h), width: pct(x1 - x0, L.w), height: pct(y1 - y0, L.h) });
+      el.className = 'win arch2 td';
+      el.setAttribute('aria-label', `Двері ${n}`);
+      // стулка — шматок самої картинки (справжні двері намету)
+      const bx = x0 / (L.w - (x1 - x0)) * 100, by = y0 / (L.h - (y1 - y0)) * 100;
+      el.innerHTML = `<span class="glow"></span><span class="leaf l" style="background:url(${BASE.tree.bg}) ${bx.toFixed(3)}% ${by.toFixed(3)}%/${(L.w / (x1 - x0) * 100).toFixed(2)}% ${(L.h / (y1 - y0) * 100).toFixed(2)}% no-repeat"><span class="num">${n}</span></span>`;
+    }
+    if (onPick) el.addEventListener('click', (e) => { e.stopPropagation(); onPick(n, el); });
+    art.appendChild(el); items.set(n, el);
+  }
+  return { scene, art, items, layout: L };
 }
 
 /** Позиція центру елемента відносно вікна */

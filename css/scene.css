@@ -152,3 +152,32 @@
 .scene.house2 .mark{width:max(18px,1.7cqw);height:max(18px,1.7cqw);font-size:max(11px,1.1cqw);right:-35%;top:-25%}
 .scene.house2 .thumb{width:max(18px,2cqw);height:max(18px,2cqw);bottom:-30%}
 .scene.house2 .date-badge{font-size:max(9px,.8cqw)}
+
+/* ===== «Намети» (дизайн tree) ===== */
+.scene.tents{background:#3b3466}
+.scene.tents>.bg{display:block;filter:blur(14px) brightness(.75) saturate(1.1);transform:scale(1.1)}
+.scene.tents .art{top:50%;left:50%;width:min(100cqw, 100cqh * 0.6667);aspect-ratio:1024/1536;transform:translate(-50%,-50%)}
+.scene.tents .art>img.base{border-radius:0;box-shadow:0 0 40px rgba(0,0,0,.35)}
+.scene.tents .art.focus{transform:translate(-50%,-50%) scale(1.04)}
+/* віконце: віконниці лише на склі, номер — на табличці */
+.tw{perspective:none}
+.tw .glass{position:absolute;left:0;right:0;top:0;perspective:420px;border-radius:48% 48% 6% 6%/34% 34% 6% 6%;overflow:visible}
+.tw .glass .glow{border-radius:inherit}
+.tw .leaf{box-shadow:inset 0 0 0 .35cqw #4e2c16, inset 0 0 0 .6cqw #b27b4c, 0 .3cqw .5cqw rgba(0,0,0,.4)}
+.tw .leaf.l{border-top-left-radius:100% 40%}
+.tw .leaf.r{border-top-right-radius:100% 40%}
+.tw .num{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;
+  font:800 6.4cqw/1 Montserrat,system-ui,sans-serif;color:#fffbe6;padding:0}
+.td .leaf.l{box-shadow:0 0 .6cqw rgba(0,0,0,.35)}
+.td .leaf.l::after,.td .leaf.l::before{display:none}
+.td .leaf .num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font:800 9cqw/1 Montserrat,system-ui,sans-serif;color:#fffbe6;padding:0}
+.td .glow{inset:0;border-radius:46% 46% 0 0/26% 26% 0 0}
+.tw:nth-of-type(odd) .num,.td:nth-of-type(odd) .num{}
+.scene.tents .num{text-shadow:0 0 .4cqw #fff6b0,0 0 1cqw #ffe14d,0 0 2cqw #ffb800,0 .3cqw .4cqw rgba(60,30,0,.8)}
+.scene.tents .td .num{text-shadow:0 0 .4cqw #ffd0d6,0 0 1cqw #ff4057,0 0 2cqw #ff1a3c,0 .3cqw .4cqw rgba(60,0,0,.8)}
+.scene.tents .win.open .num{opacity:1}
+.scene.tents .tw.open .num{font-size:5cqw}
+.scene.tents .mark{width:max(18px,4.5cqw);height:max(18px,4.5cqw);font-size:max(11px,3cqw);right:-8%;top:-8%}
+.scene.tents .thumb{width:max(18px,6cqw);height:max(18px,6cqw);bottom:-10%}
+.scene.admin.tents .win .leaf{animation:none}
