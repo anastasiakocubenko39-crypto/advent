@@ -8,10 +8,12 @@ const sb = window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_KEY, { auth: 
 const view = document.getElementById('view');
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
-const DESIGN_NAME = { windows: 'Будиночок', tree: 'Намети' };
+const DESIGN_NAME = { windows: 'Будиночок', tree: 'Намети', star: 'Зірка' };
 const KIND_NAME = { photo: 'Фото', video: 'Відео', qr: 'QR-код', letter: 'Лист' };
-const DOOR = 13; // двері 3D-будинку — лист без фото
-const totalCells = (design) => (design === 'tree' ? 12 : 13);
+const DOOR = 13;
+const CARD_BG_ADM = { windows: 'assets/house2/bg.webp', tree: 'assets/tents/bg.webp', star: 'assets/star/bg.webp' };
+const PREVIEW = { windows: 'assets/house2/preview.webp', tree: 'assets/tents/preview.webp', star: 'assets/star/preview.webp' }; // двері 3D-будинку — лист без фото
+const totalCells = (design) => (design === 'windows' ? 13 : 12);
 const MB = 1024 * 1024;
 let session = null;
 
@@ -115,7 +117,7 @@ async function renderList() {
     const total = totalCells(c.design);
     const filled = c.cells.filter((x) => x.number <= total).length, opened = c.cells.filter((x) => x.opened_at && x.number <= total).length;
     return `<article class="cal card" data-code="${c.code}">
-      <div class="cal-prev ${c.design}"><img src="${c.design === 'tree' ? 'assets/tents/preview.webp' : 'assets/house2/preview.webp'}" alt=""></div>
+      <div class="cal-prev ${c.design}"><img src="${PREVIEW[c.design] || PREVIEW.windows}" alt=""></div>
       <div class="cal-info">
         <h2>${esc(c.name || 'Без назви')}</h2>
         <div class="meta"><span class="pill">${DESIGN_NAME[c.design]}</span>
@@ -169,8 +171,8 @@ async function renderEditor(code, openShareNow) {
         <label>Заголовок для отримувача <small>(необовʼязково)</small><input id="f-title" maxlength="80" value="${esc(cal.title || '')}" placeholder="З Новим роком, мамо!"></label>
         <div class="lbl">Дизайн</div>
         <div class="designs" role="radiogroup" aria-label="Дизайн">
-          ${['windows', 'tree'].map((d) => `<button type="button" role="radio" class="design-card ${d}" data-d="${d}">
-            <span class="dc-img"><img src="${d === 'tree' ? 'assets/tents/preview.webp' : 'assets/house2/bg.webp'}" alt=""><img class="fg" src="${d === 'tree' ? 'assets/tents/preview.webp' : 'assets/house2/preview.webp'}" alt=""></span>
+          ${['windows', 'tree', 'star'].map((d) => `<button type="button" role="radio" class="design-card ${d}" data-d="${d}">
+            <span class="dc-img"><img src="${PREVIEW[d]}" alt=""><img class="fg" src="${PREVIEW[d]}" alt=""></span>
             <span>${DESIGN_NAME[d]}</span></button>`).join('')}
         </div>
         <p class="hint" id="design-hint"></p>
@@ -214,7 +216,7 @@ async function renderEditor(code, openShareNow) {
       b.classList.toggle('on', on); b.setAttribute('aria-checked', on); b.disabled = ready && !on;
     });
     $('#design-hint').textContent = ready ? 'Дизайн зафіксовано після «Готово».' : 'Дизайн можна змінити до натискання «Готово».';
-    $('.ed-grid .hint').textContent = st.cal.design === 'tree' ? 'Натисніть на віконце або двері намету, щоб заповнити' : 'Натисніть на віконце (фото) або на двері (лист), щоб заповнити';
+    $('.ed-grid .hint').textContent = st.cal.design === 'star' ? 'Натисніть на табличку зірки, щоб заповнити' : st.cal.design === 'tree' ? 'Натисніть на віконце або двері намету, щоб заповнити' : 'Натисніть на віконце (фото) або на двері (лист), щоб заповнити';
     const total = totalCells(st.cal.design);
     const filled = [...st.cells.keys()].filter((n) => n <= total).length;
     $('#filled').innerHTML = `Заповнено <b>${filled}</b> з ${total}<i style="width:${filled / total * 100}%"></i>`;
@@ -331,7 +333,7 @@ async function makePdf(cal, link) {
   const W = 1748, H = 2480;
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
   const tree = cal.design === 'tree';
-  const [bg, art] = await Promise.all([loadImg(tree ? 'assets/tents/bg.webp' : 'assets/house2/bg.webp'), loadImg(tree ? 'assets/tents/preview.webp' : 'assets/house2/preview.webp')]);
+  const [bg, art] = await Promise.all([loadImg((CARD_BG_ADM[cal.design] || CARD_BG_ADM.windows)), loadImg(PREVIEW[cal.design] || PREVIEW.windows)]);
   const s = Math.max(W / bg.width, H / bg.height);
   x.drawImage(bg, (W - bg.width * s) / 2, (H - bg.height * s) / 2, bg.width * s, bg.height * s);
   x.fillStyle = 'rgba(0,0,0,.12)'; x.fillRect(0, 0, W, H);

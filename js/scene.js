@@ -5,8 +5,9 @@ import { LAYOUT } from './layout.js';
 const BASE = {
   windows: { bg: 'assets/house2/bg.webp', art: 'assets/house2/bg.webp' },
   tree: { bg: 'assets/tents/bg.webp', art: 'assets/tents/bg.webp' },
+  star: { bg: 'assets/star/bg.webp', art: 'assets/star/bg.webp' },
 };
-export const CARD_BG = { windows: 'assets/house2/bg.webp', tree: 'assets/tents/bg.webp' };
+export const CARD_BG = { windows: 'assets/house2/bg.webp', tree: 'assets/tents/bg.webp', star: 'assets/star/bg.webp' };
 
 // «Віконця»: картинка 1606×979 (будинок праворуч). Вікна 1–12 і двері (13) — у пікселях картинки.
 export const HOUSE2 = {
@@ -22,6 +23,9 @@ export const HOUSE2 = {
 
 // «Намети» (дизайн tree): 6 наметів, у кожного віконце (непарні номери) і двері (парні). Пікселі картинки 1024×1536.
 export const TENTS = { w: 1024, h: 1536, items: {"1":{"win":[165,395,262,485],"plq":[165,488,262,548]},"2":{"door":[300,405,422,565]},"3":{"win":[665,405,757,490],"plq":[665,495,757,550]},"4":{"door":[808,415,935,582]},"5":{"win":[108,723,213,810],"plq":[108,812,213,875]},"6":{"door":[258,730,395,895]},"7":{"win":[690,735,785,820],"plq":[688,820,785,882]},"8":{"door":[835,745,975,905]},"9":{"win":[150,1120,250,1210],"plq":[148,1215,255,1285]},"10":{"door":[300,1130,445,1320]},"11":{"win":[660,1130,757,1215],"plq":[650,1220,760,1290]},"12":{"door":[808,1135,960,1325]}} };
+
+// «Зірка»: солом'яна різдвяна зірка, 11 табличок по колу (1 — вгорі, за годинниковою) + 12 у центрі. Картинка 1199×1312.
+export const STAR = { w: 1199, h: 1312, focus: { x: 215, y: 20, w: 790, h: 880 }, items: {"1":[550,155,655,270],"2":[695,205,795,305],"3":[785,305,885,405],"4":[780,435,885,545],"5":[720,550,815,640],"6":[615,590,715,710],"7":[505,590,605,710],"8":[405,540,500,635],"9":[340,435,440,540],"10":[345,305,450,410],"11":[425,205,525,305],"12":[560,381,665,496]} };
 
 /** Розміщення картинки будинку у вікні: на телефоні — будинок на всю ширину, знизу; на ПК — уся картинка. */
 export function layoutHouse(scene, viewX) {
@@ -66,6 +70,7 @@ export function buildScene({ design, numbers, mode = 'guest', onPick }) {
 
   if (design === 'windows') return buildHouse2({ scene, art, numbers, mode, onPick });
   if (design === 'tree') return buildTents({ scene, art, numbers, mode, onPick });
+  if (design === 'star') return buildStar({ scene, art, numbers, mode, onPick });
 
   const L = LAYOUT.tree;
   // вогники
@@ -187,6 +192,41 @@ function buildTents({ scene, art, numbers, mode, onPick }) {
     art.appendChild(el); items.set(n, el);
   }
   return { scene, art, items, layout: L };
+}
+
+// Зірка: на телефоні — зірка на всю ширину, на ПК — уся картинка
+export function layoutStar(scene) {
+  const art = scene.querySelector('.art'); if (!art) return;
+  const vw = scene.clientWidth, vh = scene.clientHeight; if (!vw || !vh) return;
+  const L = STAR, F = L.focus;
+  const s = vw / vh >= 1 ? Math.min(vw / L.w, vh / L.h) : Math.min(vw / F.w, vh / F.h);
+  const cx = vw / vh >= 1 ? L.w / 2 : F.x + F.w / 2, cy = vw / vh >= 1 ? L.h / 2 : F.y + F.h / 2;
+  art.style.width = `${L.w * s}px`; art.style.height = `${L.h * s}px`;
+  art.style.transform = `translate(${vw / 2 - cx * s}px, ${vh / 2 - cy * s}px)`;
+}
+
+function buildStar({ scene, art, numbers, mode, onPick }) {
+  scene.classList.add('starz');
+  const L = STAR; const items = new Map(); const set = new Set(numbers);
+  for (let n = 1; n <= 12; n++) {
+    if (!set.has(n)) continue;
+    const [x0, y0, x1, y1] = L.items[n];
+    const el = document.createElement('button');
+    el.type = 'button'; el.dataset.n = n;
+    el.className = 'win arch2 sp' + (n === 12 ? ' sp-center' : '');
+    el.setAttribute('aria-label', `Табличка ${n}`);
+    el.style.setProperty('--bd', rnd(2.6, 3.8).toFixed(2) + 's');
+    el.style.setProperty('--bp', (-rnd(0, 3)).toFixed(2) + 's');
+    Object.assign(el.style, { left: pct(x0, L.w), top: pct(y0, L.h), width: pct(x1 - x0, L.w), height: pct(y1 - y0, L.h) });
+    const bx = x0 / (L.w - (x1 - x0)) * 100, by = y0 / (L.h - (y1 - y0)) * 100;
+    el.innerHTML = `<span class="glow"></span><span class="leaf l" style="background:url(${BASE.star.bg}) ${bx.toFixed(3)}% ${by.toFixed(3)}%/${(L.w / (x1 - x0) * 100).toFixed(2)}% ${(L.h / (y1 - y0) * 100).toFixed(2)}% no-repeat"><span class="num">${n}</span></span><span class="onum">${n}</span>`;
+    if (onPick) el.addEventListener('click', (e) => { e.stopPropagation(); onPick(n, el); });
+    art.appendChild(el); items.set(n, el);
+  }
+  const relayout = () => layoutStar(scene);
+  new ResizeObserver(relayout).observe(scene);
+  requestAnimationFrame(relayout);
+  return { scene, art, items, layout: L, relayout };
 }
 
 /** Позиція центру елемента відносно вікна */

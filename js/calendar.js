@@ -40,15 +40,15 @@ async function main() {
   try { data = await rpc('open_calendar', { p_code: code, p_today: todayLocal() }); }
   catch (e) { console.error(e); return notFound('Не вдалося завантажити календар'); }
   if (!data) return notFound();
-  const max = data.design === 'tree' ? 12 : 13; // у будинку 13 — двері (лист)
+  const max = data.design === 'windows' || !data.design ? 13 : 12; // у будинку 13 — двері (лист)
   render({ ...data, cells: (data.cells || []).filter((c) => c.number <= max) });
 }
 
 function render(data) {
-  const design = data.design === 'tree' ? 'tree' : 'windows';
+  const design = ['tree', 'star'].includes(data.design) ? data.design : 'windows';
   const cells = new Map((data.cells || []).map((c) => [c.number, c]));
   document.title = data.title || 'Адвент-календар';
-  document.querySelector('meta[name=theme-color]').content = design === 'tree' ? '#3b3466' : '#0b2350';
+  document.querySelector('meta[name=theme-color]').content = design === 'tree' ? '#3b3466' : design === 'star' ? '#141a3a' : '#0b2350';
 
   let busy = false;
   let current = null; // активна анімація (для пропуску)
@@ -70,7 +70,7 @@ function render(data) {
   // підказка, куди натискати
   if (cells.size) {
     const tip = document.createElement('div'); tip.className = 'start-hint';
-    tip.textContent = design === 'tree' ? '👆 Натисни на віконце або двері з цифрою' : (cells.has(13) ? '👆 Натисни на віконце з цифрою або на двері' : '👆 Натисни на віконце з цифрою');
+    tip.textContent = design === 'star' ? '👆 Натисни на табличку з цифрою' : design === 'tree' ? '👆 Натисни на віконце або двері з цифрою' : (cells.has(13) ? '👆 Натисни на віконце з цифрою або на двері' : '👆 Натисни на віконце з цифрою');
     const showTip = () => {
       scene.appendChild(tip);
       const hide = () => tip.classList.add('gone');
@@ -135,7 +135,7 @@ function render(data) {
   function markOpened(n, animate = true) {
     const el = items.get(n); if (!el) return;
     el.classList.add('opened');
-    if (design === 'windows' || el.classList.contains('tw') || el.classList.contains('td')) el.classList.add('open');
+    if (design !== 'tree' || el.classList.contains('tw') || el.classList.contains('td')) el.classList.add('open');
     else if (el.classList.contains('k-ball')) el.classList.add('taken');
   }
 

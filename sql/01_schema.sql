@@ -12,7 +12,7 @@ create table if not exists public.calendars (
   code        text primary key,
   name        text not null default '',
   title       text,
-  design      text not null default 'windows' check (design in ('windows','tree')),
+  design      text not null default 'windows' check (design in ('windows','tree','star')),
   status      text not null default 'draft'   check (status in ('draft','ready')),
   views       int  not null default 0,
   created_at  timestamptz not null default now(),

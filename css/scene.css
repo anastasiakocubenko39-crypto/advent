@@ -181,3 +181,25 @@
 .scene.tents .mark{width:max(18px,4.5cqw);height:max(18px,4.5cqw);font-size:max(11px,3cqw);right:-8%;top:-8%}
 .scene.tents .thumb{width:max(18px,6cqw);height:max(18px,6cqw);bottom:-10%}
 .scene.admin.tents .win .leaf{animation:none}
+
+/* ===== «Зірка» (солом'яна різдвяна зірка) ===== */
+.scene.starz{background:#141a3a}
+.scene.starz>.bg{display:block;filter:blur(16px) brightness(.7);transform:scale(1.1)}
+.scene.starz .art{left:0;top:0;transform-origin:0 0;aspect-ratio:auto;width:auto;transition:none}
+.scene.starz .art.focus{filter:blur(4px) brightness(.8)}
+.sp .leaf.l{width:100%;clip-path:polygon(50% 2%,98% 42%,84% 98%,16% 98%,2% 42%);border-radius:0;box-shadow:none;
+  animation:spBreathe var(--bd,3.2s) ease-in-out var(--bp,0s) infinite;transform-origin:0 50%}
+.sp .leaf.l::after,.sp .leaf.l::before{display:none}
+.sp .glow{inset:4%;clip-path:polygon(50% 2%,98% 42%,84% 98%,16% 98%,2% 42%);border-radius:0;
+  background:radial-gradient(circle at 50% 55%,#fff7d6,#ffd36b 45%,#e8a020 80%)}
+.sp .leaf .num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding-top:8%;
+  font:700 calc(var(--sz,1) * 4.6cqw)/1 Georgia,'Times New Roman',serif;color:#6b1414;text-shadow:0 1px 0 rgba(255,240,210,.7)}
+.sp .onum{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding-top:8%;opacity:0;z-index:3;pointer-events:none;
+  font:700 4cqw/1 Georgia,serif;color:#7a2a00;transition:opacity .4s .3s}
+.sp.open .onum{opacity:1}
+.sp.sp-center .leaf .num{font-size:5.4cqw}
+@keyframes spBreathe{0%,100%{transform:rotateY(0)}50%{transform:rotateY(-6deg)}}
+.scene.starz .win.open .leaf{animation:none}
+.scene.admin.starz .sp .leaf{animation:none}
+.scene.starz .mark{width:max(18px,2.6cqw);height:max(18px,2.6cqw);font-size:max(11px,1.7cqw);right:-6%;top:-6%}
+.scene.starz .thumb{width:max(18px,3.4cqw);height:max(18px,3.4cqw);bottom:-12%}

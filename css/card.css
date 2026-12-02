@@ -71,3 +71,4 @@ html.no-scroll,html.no-scroll body{overflow:hidden}
   .cv-layout.only-letter .cv-letter{height:auto}
 }
 .card-view.windows .cv-bg{object-position:14% 50%}
+.card-view.star{background:#141a3a}
